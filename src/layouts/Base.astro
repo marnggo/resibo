@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
+import '../styles/global.css'
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import Notice from '../components/Notice.astro'
+import { to } from '../data/routes'
+
+interface Props {
+  title: string
+  description: string
+  header?: 'site' | 'form' | 'account'
+  /** Puts the header on white, for pages that open with a white section. */
+  white?: boolean
+  footer?: boolean
+  noindex?: boolean
+}
+const { title, description, header, white = false, footer = true, noindex = false } = Astro.props
+const url = Astro.site && new URL(Astro.url.pathname, Astro.site)
+---
+
+<!doctype html>
+<html lang="en" data-type="software">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content={white ? '#FFFFFF' : '#F0F3F0'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Resibo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={Astro.site ? new URL(to('/share.jpg'), Astro.site) : to('/share.jpg')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {url && <link rel="canonical" href={url} />}
+    {url && <meta property="og:url" content={url} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={to('/apple-touch-icon.png')} />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    {/* Written into the page, because a new page needs it before its stylesheet has loaded. */}
+    <style is:inline>
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition { navigation: none; }
+      }
+    </style>
+    <script is:inline>
+      ;(({ classList, dataset }) => {
+        // The hero's entrance runs once, so resizing the window cannot replay it.
+        classList.add('m-enter')
+        setTimeout(() => classList.contains('notice') || classList.remove('m-enter'), 2000)
+        // Parts that wait for the scroll are hidden only under .motion, which goes away if the script never loads.
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver) return
+        classList.add('motion')
+        setTimeout(() => dataset.motion || classList.remove('motion'), 3000)
+      })(document.documentElement)
+    </script>
+  </head>
+  <body class:list={{ 'white-top': white }}>
+    <Notice />
+    <Header kind={header} />
+    <main id="main"><slot /></main>
+    {footer && <Footer />}
+    <script>
+      import '../lib/scroll'
+      import '../lib/scenes'
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .white-top > .bar { background: #fff; }
+</style>

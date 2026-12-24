@@ -1,0 +1,86 @@
+---
+import { Image } from 'astro:assets'
+import sheet from '../assets/sheet.jpg'
+
+// Boxes are in the photo's own pixels, 1440 wide and 1580 high. On wide screens each card sits beside the photo.
+const S = 399 / 1440
+const LEFT = 310
+const fields = [
+  { key: 'supplier', text: 'Name at the top of the page', box: [84, 92, 664, 262] },
+  { key: 'line_items', text: 'Quantity, item, unit price and amount for each line', box: [100, 598, 1340, 850] },
+  { key: 'date', text: 'Year, month and day', box: [984, 370, 1348, 438], card: 46, bend: 735 },
+  { key: 'vatable_sales', text: 'Sales before VAT', box: [1180, 974, 1348, 1038], card: 162, bend: 735 },
+  { key: 'vat', text: 'VAT charged', box: [1180, 1050, 1348, 1114], card: 278, bend: 745 },
+  { key: 'total', text: 'Amount due, with VAT', box: [1050, 1136, 1348, 1216], card: 392, bend: 735 },
+].map((f) => {
+  const [x0, y0, x1, y1] = f.box
+  const middle = ((y0 + y1) / 2) * S
+  const y = f.card ?? middle
+  const line = f.card ? `M759 ${y}H${f.bend}V${middle}H${LEFT + x1 * S}` : `M260 ${y}H${LEFT + x0 * S}`
+  return { ...f, y, line, dot: f.card ? 759 : 260, left: f.card ? 759 : 0 }
+})
+---
+
+<div class="map">
+  <div class="inner" data-see>
+    <div class="photo">
+      <Image src={sheet} alt="The Santos Hardware & Supply invoice with each returned field outlined in green" widths={[400, 800, 1200]} sizes="(min-width: 640px) 399px, 92vw" />
+      <svg viewBox="0 0 1440 1580" aria-hidden="true">
+        {fields.map(({ box: [x0, y0, x1, y1] }, i) => <rect data-i={i} style={`--i:${i}`} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="10" />)}
+      </svg>
+    </div>
+    <svg class="lines" viewBox="0 0 1019 442" aria-hidden="true">
+      {fields.map((f, i) => <g data-i={i} style={`--i:${i}`}><path d={f.line} pathLength="1" /><circle cx={f.dot} cy={f.y} r="4" /></g>)}
+    </svg>
+    <dl>
+      {fields.map((f, i) => <div data-i={i} style={`--i:${i};--x:${f.left}px;--y:${f.y}px`}><dt class="mono strong">{f.key}</dt><dd>{f.text}</dd></div>)}
+    </dl>
+  </div>
+</div>
+
+<style>
+  .map { container-type: inline-size; margin-top: 32px; }
+  .photo { position: relative; border-radius: 3px; box-shadow: var(--shadow); }
+  .photo svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgb(53 211 139 / 0.26); stroke: var(--green); stroke-width: 5; }
+  .photo :global(img) { width: 100%; border-radius: 3px; }
+  rect { transition: opacity 200ms, stroke-width 200ms; }
+  .pointing rect:not(.hot) { opacity: 0.25; }
+  rect.hot { stroke-width: 9; }
+  dl div { transition: border-color 200ms, background-color 200ms; }
+  dl div.hot { background: #e9f8f0; border-color: var(--green); }
+  /* Each field is found on the photo, then its line is drawn to its name. */
+  @media screen {
+    :global(.motion) .inner:not(.seen) :is(rect, g, dl div) { opacity: 0; }
+    :global(.motion) .seen rect { animation: wipe 320ms ease-out calc(var(--i) * 140ms) backwards; }
+    :global(.motion) .seen path { stroke-dasharray: 1; animation: draw 360ms cubic-bezier(0.65, 0, 0.35, 1) calc(220ms + var(--i) * 140ms) backwards; }
+    :global(.motion) .seen :is(circle, dl div) { animation: appear 260ms ease-out calc(480ms + var(--i) * 140ms) backwards; }
+  }
+  .lines { display: none; }
+  dl { margin-top: 20px; }
+  dl div { padding: 14px 0; border-bottom: 1px solid var(--hair); }
+  dd { font-size: 16px; line-height: 24px; }
+  @container (min-width: 620px) {
+    .inner { display: grid; grid-template-columns: 399px 1fr; gap: 32px; align-items: start; }
+    dl { margin-top: 0; }
+  }
+  @container (min-width: 1019px) {
+    .inner { display: block; position: relative; width: 1019px; height: 442px; }
+    .photo { position: absolute; left: 310px; width: 399px; }
+    .lines { display: block; position: absolute; z-index: 1; inset: 0; pointer-events: none; width: 1019px; max-width: none; fill: none; stroke: var(--green); stroke-width: 1.5; }
+    .lines circle { fill: var(--green); stroke: none; }
+    .lines g { transition: opacity 200ms, stroke-width 200ms; }
+    .pointing .lines g:not(.hot) { opacity: 0.25; }
+    .lines g.hot { stroke-width: 3; }
+    dl div {
+      position: absolute; left: var(--x); top: var(--y); transform: translateY(-50%); width: 260px; min-height: 92px; padding: 18px 20px;
+      background: #fff; border: 1px solid var(--hair); border-radius: 10px;
+    }
+    dd { font-size: 15px; line-height: 22px; margin-top: 6px; }
+  }
+</style>
+
+<script>
+  import { linkParts } from '../lib/motion'
+
+  linkParts(document.querySelector('.map .inner')!)
+</script>

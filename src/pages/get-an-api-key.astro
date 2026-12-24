@@ -1,0 +1,66 @@
+---
+import { to } from '../data/routes'
+import Split from '../layouts/Split.astro'
+import { demo } from '../lib/api'
+---
+
+<Split title="Get an API key for Resibo" description="Enter your work email, and we will send a link that opens your key. Your first 100 pages a month are free.">
+  <h1 class="inner">Get an API key</h1>
+  <p class="lead">We will email you a link that opens your key. Your first 100 pages a month are free, and you add a card only if you need more.</p>
+  <form novalidate>
+    <label class="strong" for="email">Work email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required placeholder="dev@yourcompany.example" aria-describedby="email-error" />
+    <p id="email-error" class="error"></p>
+    <button class="btn btn-dark btn-tall wide">Email me the link</button>
+    <p class="status" role="status"></p>
+  </form>
+  {demo && <p class="note">This is a demo, so any address works. It stays in this browser tab, and no email is sent.</p>}
+  <p class="note">If you already have a key, the same link signs you in.</p>
+  <p class="note muted">By continuing you agree to the <a class="link inline" href={to('/terms')}>terms</a> and the <a class="link inline" href={to('/privacy')}>privacy policy</a>.</p>
+</Split>
+
+<style>
+  form { margin-top: 36px; }
+  label { font-size: 16px; }
+  input { width: 100%; height: 52px; margin-top: 8px; padding: 0 16px; border: 1px solid #7d9187; border-radius: 10px; background: #fff; transition: border-color 140ms, box-shadow 140ms; }
+  input::placeholder { color: #66786f; }
+  input:focus { outline: 0; border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 0 0 4px rgb(12 143 85 / 0.18); }
+  input[aria-invalid] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
+  .error { color: #b3261e; font-size: 16px; line-height: 24px; }
+  .error:not(:empty) { margin-top: 8px; }
+  .btn { margin-top: 16px; }
+  .note { margin-top: 12px; font-size: 16px; line-height: 24px; }
+  form + .note { margin-top: 24px; }
+</style>
+
+<script>
+  import { to } from '../data/routes'
+  import { act, post } from '../lib/api'
+  import { moving } from '../lib/motion'
+
+  const form = document.querySelector<HTMLFormElement>('main form')!
+  const input = form.querySelector('input')!
+  const error = form.querySelector('.error')!
+
+  const previous = sessionStorage.getItem('email')
+  if (previous) input.value = previous
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const email = input.value.trim()
+    const valid = !!email && input.checkValidity()
+    input.toggleAttribute('aria-invalid', !valid)
+    if (!valid) input.setAttribute('aria-invalid', 'true')
+    error.textContent = valid ? '' : email ? 'Check the address. It should look like name@company.com.' : 'Enter your work email.'
+    if (!valid) {
+      if (moving()) input.animate({ translate: ['0', '-6px', '5px', '-3px', '0'] }, 260)
+      return input.focus()
+    }
+    act(form.querySelector('button')!, form.querySelector('.status')!, async () => {
+      await post('/login-links', { email })
+      sessionStorage.setItem('email', email)
+      location.href = to('/check-your-email')
+      return ''
+    })
+  })
+</script>

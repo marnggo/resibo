@@ -1,0 +1,176 @@
+---
+import Bands from '../components/Bands.astro'
+import Logo from '../components/Logo.astro'
+import Volume from '../components/Volume.astro'
+import { SIGN_UP } from '../data/site'
+import Base from '../layouts/Base.astro'
+import { average, cost, estimate, num, peso } from '../lib/pricing'
+
+const months = [1_000, 5_000, 10_000, 50_000, 100_000, 250_000]
+const most = cost(months.at(-1)!)
+const start = estimate(5_000)
+const questions = [
+  ['What counts as a page?', 'One photo is one page. A PDF counts each page it holds.'],
+  ['Do I pay when you cannot read a page?', 'A page that comes back with an error is not counted.'],
+  ['Do the prices include VAT?', 'They leave it out, and your bill adds the 12% separately.'],
+  ['How do I pay?', 'Add a card when you need more than 100 pages, and we charge it at the end of the month.'],
+]
+---
+
+<Base title="Resibo pricing: pay for each invoice page" description="The first 100 pages every month are free, and after that a page costs ₱1.50 or less. Set your volume to see the monthly cost.">
+  <section class="first">
+    <div class="wrap">
+      <h1 class="inner">Invoice API pricing by the page</h1>
+      <p class="lead">You pay for the pages we read, and nothing in a month you send none.</p>
+      <div class="calc">
+        <p class="strong pages" data-out="pages">5,000 pages a month</p>
+        <p class="cost" data-out="cost">₱7,350</p>
+        <div class="slider"><Volume bands /></div>
+        <div class="how">
+          <p data-out="explain">The first 100 pages are free, and the other 4,900 cost ₱1.50 each.</p>
+          <a class="btn btn-dark wide-phone" href={SIGN_UP}>Get an API key</a>
+        </div>
+      </div>
+      <div class="bands"><Bands /></div>
+    </div>
+  </section>
+
+  <section class="section white" id="months">
+    <div class="wrap">
+      <h2>What a month costs</h2>
+      <p class="lead">Each price applies only to the pages inside its band, so a busy month never reprices the pages before it.</p>
+      <ul class="months">
+        {
+          months.map((m) => (
+            <li data-see>
+              <span>{num(m)} pages</span>
+              <span class="bar" style={`--w:${((cost(m) / most) * 100).toFixed(2)}%`} aria-hidden="true" />
+              <span class="total" data-count>{peso(cost(m))}</span>
+              <span class="muted avg">{peso(average(m), 2)} a page</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap estimate">
+      <div>
+        <h2>An estimate <br class="wide-br" />for your manager</h2>
+        <p class="text">Set your volume, then send this page to whoever approves the cost. It shows how we worked out the price.</p>
+        <div class="btns wide-only">
+          <button class="btn btn-dark" type="button" data-print>Save as PDF</button>
+          <button class="btn btn-light" type="button" data-copy-link>Copy the link</button>
+        </div>
+      </div>
+      <div class="paper">
+        <p class="head"><Logo /><span class="sr">Resibo</span> <span>Estimate</span></p>
+        <h3 data-out="pages">5,000 pages a month</h3>
+        <ul class="rows" data-rows>{start.rows.map(([a, b]) => <li><span>{a}</span><span>{b}</span></li>)}</ul>
+        <p class="month"><span class="strong">Each month</span> <span class="sum" data-out="month">{start.month}</span></p>
+        <p class="year"><span>Each year</span> <span data-out="year">{start.year}</span></p>
+      </div>
+      <div class="btns phone-only">
+        <button class="btn btn-dark" type="button" data-print>Save as PDF</button>
+        <button class="btn btn-light" type="button" data-copy-link>Copy the link</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section white last">
+    <div class="wrap">
+      <h2>Billing questions</h2>
+      <div class="questions">{questions.map(([q, a]) => <div><h3>{q}</h3><p>{a}</p></div>)}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .first { padding: 32px 0 var(--pad); }
+  .calc { margin-top: 28px; padding: 28px 24px; border-radius: 16px; background: var(--mint); display: grid; }
+  .slider { order: -1; }
+  .pages { order: -2; }
+  .cost { margin: 20px 0 0 -3px; font-size: clamp(56px, 19.5vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -0.04em; }
+  .how p { margin-top: 12px; min-height: 52px; }
+  .how .btn { margin-top: 24px; }
+  .bands { margin-top: 20px; }
+
+  .months { margin-top: 12px; }
+  .months li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px 16px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
+  .bar { grid-row: 2; grid-column: 1 / -1; height: 10px; width: max(4px, var(--w)); border-radius: 2px; background: var(--mint); transform-origin: 0; }
+  .months li { background: linear-gradient(var(--paper) 0 0) no-repeat 0 / 0 100%; transition: background-size 260ms; }
+  @media (hover: hover) {
+    .months li:hover { background-size: 100% 100%; }
+  }
+  @media screen {
+    :global(.motion) .months li:not(.seen) .bar { transform: scaleX(0); }
+    :global(.motion) .seen .bar { animation: grow 900ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .total { font-size: 24px; font-weight: 500; letter-spacing: -0.025em; }
+  .avg { display: none; }
+
+  .wide-only { display: none; }
+  .phone-only { margin-top: 28px; }
+  .paper { margin-top: 32px; padding: 22px; border-radius: 3px; background: #fff; box-shadow: var(--shadow); }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .paper h3 { margin: 32px 0 16px; }
+  .paper :global(li) { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .month { display: flex; justify-content: space-between; align-items: baseline; margin-top: 24px; }
+  .sum { font-size: 32px; line-height: 52px; font-weight: 500; letter-spacing: -0.03em; }
+  .year { display: flex; justify-content: space-between; }
+  .questions { display: grid; gap: 28px; margin-top: 28px; }
+
+  @media (min-width: 860px) {
+    .months { margin-top: 44px; }
+    .months li { grid-template-columns: minmax(150px, 237fr) 576fr minmax(130px, 230fr) minmax(130px, 237fr); align-items: center; gap: 0; height: 80px; padding: 0; font-size: 20px; }
+    .bar { grid-area: auto; height: 20px; width: max(4px, var(--w) * 0.972); }
+    .total { font-size: 30px; text-align: right; }
+    .avg { display: block; text-align: right; font-size: 18px; }
+    .questions { grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 48px; }
+  }
+  @media (min-width: 1080px) {
+    .first { min-height: 828px; padding: 64px 0 104px; }
+    .calc { grid-template-columns: 1fr 411px; grid-template-rows: auto auto 1fr; height: 492px; margin-top: 40px; padding: 44px 48px; }
+    .pages { order: 0; font-size: 20px; }
+    .cost { grid-column: 1; margin: 12px 0 0 -5px; font-size: 136px; }
+    .how { grid-area: 1 / 2 / 3 / 3; }
+    .how p { margin: 0; }
+    .slider { order: 0; grid-column: 1 / -1; align-self: end; }
+    .bands { display: none; }
+
+    .wide-only { display: flex; }
+    .phone-only { display: none; }
+    .estimate { display: flex; justify-content: space-between; align-items: flex-start; gap: 48px; }
+    .text { max-width: 411px; }
+    .estimate .btns { margin-top: 28px; }
+    .paper { flex: 0 1 628px; margin: 0; padding: 48px; }
+    .paper h3 { margin-top: 48px; }
+    .paper :global(li) { font-size: 18px; }
+    .sum { font-size: 44px; }
+    .questions { column-gap: 242px; }
+    .last { padding-bottom: 120px; }
+  }
+
+  /* Printing the page prints only the estimate. */
+  @media print {
+    :global(body) { background: #fff !important; }
+    :global(header), :global(footer), section:not(:has(.paper)), .estimate > :not(.paper) { display: none !important; }
+    .section { padding: 0; background: none; }
+    .wrap { width: 100%; }
+    .paper { max-width: 628px; margin: 0; padding: 0; box-shadow: none; }
+  }
+</style>
+
+<script>
+  import { copyText } from '../lib/copy'
+
+  document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => print()))
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const pages = document.querySelector<HTMLElement>('[data-volume]')!.dataset.pages!
+      copyText(b, `${location.origin}${location.pathname}?pages=${pages}`)
+    }),
+  )
+</script>

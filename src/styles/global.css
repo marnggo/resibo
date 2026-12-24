@@ -1,0 +1,134 @@
+:root {
+  --ink: #0b1f16;
+  --green: #0c8f55;
+  --mint: #35d38b;
+  --paper: #f0f3f0;
+  --line: #c9d3cc;
+  --hair: #d3dbd5;
+  --muted: #50645a;
+  --on-dark: #b4c5bb;
+  --sans: 'Geist Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --shadow: 0 14px 34px rgb(11 31 22 / 0.16);
+  --gutter: 24px;
+  --pad: 72px;
+}
+
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body { font: 400 17px/26px var(--sans); color: var(--ink); background: var(--paper); font-synthesis: none; }
+/* Parts slide in from beyond the sides, which must not make the page scroll sideways. */
+main { overflow-x: clip; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th { font-weight: inherit; }
+button, input { font: inherit; color: inherit; }
+fieldset { border: 0; min-width: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+h1, h2, h3 { font-weight: 500; text-wrap: balance; }
+h1 { font-size: clamp(42px, 30.9px + 2.86vw, 72px); line-height: 1.03; letter-spacing: -0.04em; }
+h1.inner { font-size: clamp(42px, 33.8px + 2.1vw, 64px); line-height: 1.0625; letter-spacing: -0.0375em; }
+h2 { font-size: clamp(32px, 26px + 1.53vw, 48px); line-height: 1.09; letter-spacing: -0.035em; }
+h3 { font-size: 22px; line-height: 28px; letter-spacing: -0.02em; }
+h1 + p, h2 + p { margin-top: 16px; }
+h3 + p { margin-top: 8px; }
+p { text-wrap: pretty; }
+.lead { font-size: 18px; line-height: 27px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 14px; line-height: 22px; }
+.strong { font-weight: 500; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.wide-br { display: none; }
+
+.wrap { width: min(1280px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.section { padding-block: var(--pad); }
+.white { background: #fff; }
+.card { background: #fff; border: 1px solid var(--hair); border-radius: 10px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 22px; border: 1px solid transparent; border-radius: 22px;
+  font-size: 16px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.btn:active { transform: scale(0.96); transition-duration: 150ms, 150ms, 60ms; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-light { background: #fff; border-color: var(--line); }
+.btn-mint { background: var(--mint); color: var(--ink); }
+.btn-ghost { border-color: #5c7467; color: #fff; background: none; }
+.btn-tall { min-height: 52px; border-radius: 26px; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btns .btn { flex: 1; }
+.wide { width: 100%; }
+@media (hover: hover) {
+  .btn-dark:hover { background: #1f3a2d; }
+  .btn-light:hover { background: #e6ebe7; border-color: #8fa398; }
+  .btn-mint:hover { background: #5ce0a5; }
+  .btn-ghost:hover { background: #1f3a2d; border-color: #8fa398; }
+}
+
+/* A line is drawn under a text link on hover, and stays under links inside running text. */
+.link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px; transition: background-size 150ms;
+}
+.link.inline { background-size: 100% 1px; }
+.link[aria-current='page'] { background-image: linear-gradient(var(--green), var(--green)); background-size: 100% 2px; }
+@media (hover: hover) {
+  .link:hover { background-size: 100% 1px; }
+  .link.inline:hover, .link[aria-current='page']:hover { background-size: 100% 2px; }
+}
+
+.rows > * { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); }
+.status:not(:empty) { margin-top: 12px; font-size: 16px; line-height: 24px; }
+
+@media (min-width: 640px) {
+  :root { --gutter: 40px; }
+  .btns .btn { flex: none; }
+  .wide-phone { width: auto; }
+}
+@media (max-width: 639.98px) {
+  .wide-phone { width: 100%; }
+}
+@media (min-width: 1080px) {
+  :root { --gutter: 64px; --pad: 120px; }
+  body { font-size: 18px; line-height: 28px; }
+  h3 { font-size: 24px; line-height: 32px; }
+  .lead { font-size: 20px; line-height: 30px; }
+  .screen { min-height: 900px; }
+  .wide-br { display: inline; }
+  .split-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; }
+}
+@keyframes appear { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+/* While the notice is open, the page behind it neither scrolls nor plays its opening. */
+/* The background is the page's colour as the notice dims it, and shows where the scrollbar was. */
+.notice { overflow: hidden; scrollbar-gutter: stable; background: #67746d; }
+.notice main * { animation-play-state: paused !important; }
+@media screen {
+  .motion [data-see]:not(.seen) :is([data-count], [data-tally], [data-cells]) { opacity: 0; }
+}
+
+/* Headings rise line by line. The padding keeps letters such as g and p whole inside the mask. */
+.line { white-space: nowrap; }
+.line-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+
+/* Pages fade into each other, and the header stays where it is. The fade is turned on in Base.astro. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) { animation-duration: 200ms; }
+  header.bar { view-transition-name: bar; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+}

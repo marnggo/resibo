@@ -1,0 +1,158 @@
+---
+import { Image } from 'astro:assets'
+import Code from '../components/Code.astro'
+import Credit from '../components/Credit.astro'
+import { API, DOCUMENTS, to } from '../data/site'
+import Base from '../layouts/Base.astro'
+import { demo } from '../lib/api'
+
+// Example account. The account API supplies the real key, month and page count.
+const KEY = 'rsb_7Kq2••••••••'
+const command = (file: number) => `curl -F url=${new URL(to(`/${file}.jpg`), Astro.site ?? 'https://resibo.example')} \\
+  -H «"X-Api-Key: ${KEY}"» \\
+  ${API}/v1/read`
+---
+
+<Base title="Your Resibo API key" description="Copy your API key and send your first invoice." header="account" footer={false} noindex>
+  <div class="wrap page">
+    <div class="account">
+      <h1 class="inner">Your API key</h1>
+      <p>Keep it on your server. If it leaks, replace it here and the old one stops working.</p>
+      <div class="card key"><span class="mono" data-key>{KEY}</span><button class="btn btn-dark" type="button" data-copy-key>Copy</button></div>
+      <button class="btn btn-light wide-phone replace" type="button" data-replace>Replace the key</button>
+      <p class="status" role="status" data-key-status></p>
+    </div>
+
+    <section class="first">
+      <h2>Send your first invoice</h2>
+      <p>{demo ? 'Pick one of our files to see its command. This is a demo, so the key and the address are examples.' : 'Pick one of our files, then run this in your terminal.'}</p>
+      <fieldset>
+        <legend class="sr">Example file</legend>
+        {
+          DOCUMENTS.map((d, i) => (
+            <label class={d.id}>
+              <input class="sr" type="radio" name="sample" value={d.id} checked={i === 0} />
+              <span class="clip"><Image src={d.image} alt="" widths={[220, 440, 680]} sizes="340px" /></span>
+              <span class="name">{d.name}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <div class="terminal">
+        {DOCUMENTS.map((d, i) => <Code code={command(i + 1)} class={`cmd ${d.id}`} />)}
+        <button class="btn btn-ghost" type="button" data-copy-command>Copy</button>
+      </div>
+      <p class="code wait"><span class="dot" aria-hidden="true"></span>Waiting for your first request</p>
+    </section>
+
+    <div class="usage">
+      <div class="top"><h2 class="h3">Free pages this month</h2><span>0 of 100</span></div>
+      <div class="meter" role="meter" aria-label="Free pages used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      <p>Requests stop at 100 unless you add a card.</p>
+      <button class="btn btn-light wide-phone" type="button" data-card>Add a card</button>
+      <p class="status" role="status" data-card-status></p>
+    </div>
+    <div class="made"><Credit /></div>
+  </div>
+</Base>
+
+<style>
+  .page { padding: 32px 0 72px; }
+  .key { display: flex; align-items: center; justify-content: space-between; height: 60px; margin-top: 28px; padding: 0 8px 0 20px; border-radius: 12px; }
+  .key .mono { font-size: 16px; }
+  .replace { margin-top: 12px; }
+  .first { margin-top: 64px; }
+  fieldset { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+  label { flex: 0 1 210px; cursor: pointer; }
+  .clip { display: block; position: relative; height: 96px; border-radius: 10px; overflow: hidden; }
+  .clip::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
+  .clip :global(img) { width: 100%; transition: scale 400ms; }
+  .receipt .clip :global(img) { width: 160%; max-width: none; margin-left: -30%; }
+  label:hover .clip :global(img) { scale: 1.03; }
+  :checked + .clip::after { border: 3px solid var(--green); }
+  :focus-visible + .clip { outline: 2px solid var(--green); outline-offset: 3px; }
+  .name { display: block; margin-top: 10px; font-size: 15px; line-height: 24px; }
+  :checked ~ .name { font-weight: 500; }
+
+  .terminal { position: relative; margin-top: 20px; }
+  .terminal :global(.cmd) { display: none; }
+  .first:has([value='handwritten']:checked) .terminal :global(.handwritten),
+  .first:has([value='receipt']:checked) .terminal :global(.receipt),
+  .first:has([value='pdf']:checked) .terminal :global(.pdf) { display: block; }
+  .terminal .btn { position: absolute; right: 0; bottom: 16px; background: var(--ink); }
+  .terminal :global(.cmd) { padding-bottom: 76px; }
+  .wait { display: flex; align-items: center; gap: 12px; margin-top: 2px; font: 400 16px/24px var(--sans); }
+  .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--mint); }
+  /* The dot pulses for four seconds after the command is copied. */
+  .wait.seen .dot { animation: pulse 1000ms ease-out 4; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 rgb(53 211 139 / 0.6); } to { box-shadow: 0 0 0 14px rgb(53 211 139 / 0); } }
+
+  .usage { margin-top: 64px; }
+  .made { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .h3 { font-size: 22px; line-height: 28px; letter-spacing: -0.02em; }
+  .meter { height: 8px; margin: 16px 0; border-radius: 4px; background: var(--line); }
+  .usage .btn { margin-top: 20px; }
+
+  @media (min-width: 640px) {
+    .clip { height: 150px; }
+    .name { font-size: 17px; }
+    .terminal .btn { right: 16px; top: 16px; bottom: auto; min-height: 44px; }
+    .terminal :global(.cmd) { padding: 28px 120px 28px 32px; }
+    .wait { justify-content: center; }
+  }
+  @media (min-width: 1080px) {
+    .page { display: grid; grid-template-columns: 411px minmax(0, 736px); grid-template-rows: auto auto 1fr; justify-content: space-between; gap: 72px 48px; padding: 64px 0; }
+    .made { margin: 0; align-self: end; }
+    .first { grid-area: 1 / 2 / 4 / 3; display: flex; flex-direction: column; min-height: 700px; margin: 0; padding: 40px; border-radius: 16px; background: #fff; }
+    .first h2 { font-size: 40px; line-height: 44px; letter-spacing: -0.0325em; }
+    fieldset, .terminal { margin-top: 28px; }
+    .wait { flex: 1; margin-top: 8px; }
+    .replace { margin-top: 16px; }
+    .usage { margin: 0; padding-top: 32px; border-top: 1px solid var(--line); }
+    .h3 { font-size: 24px; line-height: 32px; }
+  }
+</style>
+
+<script>
+  import { act, demo, post } from '../lib/api'
+  import { copyText } from '../lib/copy'
+  import { replay } from '../lib/motion'
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+  const email = sessionStorage.getItem('email')
+  if (email) $('[data-email]').textContent = email
+
+  const copyKey = $<HTMLButtonElement>('[data-copy-key]')
+  copyKey.addEventListener('click', () => copyText(copyKey, $('[data-key]').textContent!))
+
+  const copyCommand = $<HTMLButtonElement>('[data-copy-command]')
+  copyCommand.addEventListener('click', () => {
+    const sample = $<HTMLInputElement>('[name="sample"]:checked').value
+    copyText(copyCommand, $(`.cmd.${sample}`).textContent!)
+    replay($('.wait'))
+  })
+
+  const replace = $<HTMLButtonElement>('[data-replace]')
+  replace.addEventListener('click', () => {
+    if (!confirm('Replace the key? Anything still using the old one will stop working.')) return
+    act(replace, $('[data-key-status]'), async () => {
+      const { key } = await post('/keys/replace')
+      if (key) {
+        $('[data-key]').textContent = key
+        document.querySelectorAll('.cmd span').forEach((el) => (el.textContent = `"X-Api-Key: ${key}"`))
+      }
+      return demo ? 'This is a new example key. On a real account, the old one would now stop working.' : 'The old key has stopped working. Copy the new one now.'
+    })
+  })
+
+  const card = $<HTMLButtonElement>('[data-card]')
+  card.addEventListener('click', () =>
+    act(card, $('[data-card-status]'), async () => {
+      const { url } = await post('/billing/card')
+      if (!url) return demo ? 'This is a demo, so there is no card to add.' : 'That did not go through. Try again in a minute.'
+      location.href = url
+      return ''
+    }),
+  )
+</script>

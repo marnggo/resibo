@@ -1,0 +1,258 @@
+---
+import { Image } from 'astro:assets'
+import sheet from '../assets/sheet.jpg'
+import { SIGN_UP, to } from '../data/site'
+
+// Each box marks a field on the photo, in the photo's own 1440 by 1580 pixels.
+const boxes = [
+  [84, 92, 580, 170],
+  [984, 370, 364, 68],
+  [100, 598, 1240, 84],
+  [100, 682, 1240, 85],
+  [100, 767, 1240, 83],
+  [1180, 974, 168, 64],
+  [1180, 1050, 168, 64],
+  [1050, 1136, 298, 80],
+]
+// y is the height of the line on the photo, in its own 1440-pixel units.
+const rows = [
+  { y: 222, key: 'supplier', value: 'Santos Hardware & Supply', score: '0.98', from: 190 },
+  { y: 410, key: 'date', value: '2026-11-14', score: '0.99' },
+  { y: 642, key: 'line_items', value: '12 × Portland cement 40 kg', amount: '2,940.00', score: '0.96' },
+  { y: 727, key: 'line_items', value: '20 × Deformed bar 10 mm', amount: '3,560.00', score: '0.95', more: true },
+  { y: 812, key: 'line_items', value: '5 × Tie wire 1 kg', amount: '475.00', score: '0.97', more: true },
+  { y: 1005, key: 'vatable_sales', value: '6,227.68', score: '0.98' },
+  { y: 1081, key: 'vat', value: '747.32', score: '0.97' },
+  { y: 1176, key: 'total', value: '6,975.00', score: '0.99' },
+].map((r) => ({ from: 596, more: false, amount: '', ...r, y: Math.round((r.y * 628) / 1440) }))
+---
+
+<section class="hero" data-enter aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="intro">
+      <h1 id="hero-title">The invoice API for accounting software</h1>
+      <div>
+        <p class="lead">Send a photo or a PDF, and every line comes back as data you can post to a ledger. Your first 100 pages a month are free.</p>
+        <div class="btns">
+          <a class="btn btn-dark" href={SIGN_UP}>Get an API key</a>
+          <a class="btn btn-light" href={to('/docs')}>Read the docs</a>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="stage">
+        <div class="photo">
+          <Image src={sheet} alt="A handwritten sales invoice from Santos Hardware & Supply for cement, steel bars and tie wire" widths={[360, 640, 960, 1256]} sizes="(min-width: 1408px) 628px, (min-width: 640px) 48vw, 92vw" loading="eager" fetchpriority="high" />
+          <svg viewBox="0 0 1440 1580" aria-hidden="true">
+            <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#35D38B" stop-opacity="0" /><stop offset="1" stop-color="#35D38B" stop-opacity="0.4" /></linearGradient>
+            {boxes.map(([x, y, width, height], i) => <rect class="field" data-i={i} x={x} y={y} width={width} height={height} rx="10" />)}
+            <g class="beam"><rect y="-200" width="1440" height="200" fill="url(#beam)" /><path d="M0 0H1440" /></g>
+          </svg>
+        </div>
+        <div class="json">
+          <p class="mono muted names" aria-hidden="true"><span>invoice.json</span><span>Confidence</span></p>
+          <ul>
+            {
+              rows.map((r, i) => (
+                <li class:list={{ more: r.more }} data-i={i} style={`--y:${r.y};--i:${i}`}>
+                  <span class="mono muted key">{r.more ? <span class="sr">{r.key}</span> : r.key}</span>
+                  <span class="value">{r.value}</span>
+                  <span class="amount">{r.amount}</span>
+                  <span class="mono muted score"><span class="sr">Confidence </span>{r.score}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <svg class="lines" viewBox="0 0 1280 584" aria-hidden="true">
+          {
+            rows.map((r, i) => (
+              <g data-i={i} style={`--i:${i}`}>
+                <path d={`M${r.from} ${r.y}H672`} pathLength="1" />
+                <circle cx={r.from} cy={r.y} r="3.5" />
+                <circle class="end" cx="672" cy={r.y} r="3.5" />
+              </g>
+            ))
+          }
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { padding: 32px 0 var(--pad); }
+  .lead { margin-top: 16px; }
+  .btns { margin-top: 24px; }
+  .box { margin-top: 40px; container-type: inline-size; }
+  .photo { position: relative; width: 100%; border-radius: 3px; box-shadow: var(--shadow); }
+  .photo :global(img) { width: 100%; border-radius: 3px; }
+  .photo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  .field { fill: rgb(53 211 139 / 0.26); stroke: var(--green); stroke-width: 4; opacity: 0; transition: opacity 250ms; }
+  .field:is(.read, .hot) { opacity: 1; }
+  .pointing .field.read:not(.hot) { opacity: 0.3; }
+  .beam { stroke: var(--green); stroke-width: 6; opacity: 0; transition: opacity 250ms; pointer-events: none; }
+  .beam rect { stroke: none; }
+  .photo :global(.chip) { position: absolute; z-index: 2; opacity: 0; transform-origin: 0 50%; border-radius: 4px; outline: 2px solid var(--green); box-shadow: var(--shadow); will-change: transform; pointer-events: none; }
+  .reading .beam { opacity: 1; }
+  /* The mark on a field that was just read fades slowly, so a quick scroll leaves a trail. */
+  li { background: linear-gradient(rgb(53 211 139 / 0.3) 0 0) no-repeat 0 / 0 100%; transition: background-size 700ms; }
+  li:is(.on, .hot) { background-size: 100% 100%; transition-duration: 200ms; }
+  .json { margin-top: 16px; padding: 8px 18px; background: #fff; border-radius: 10px; border: 1px solid var(--hair); }
+  .names, .lines { display: none; }
+  li { display: grid; grid-template-columns: 1fr auto; padding-top: 12px; font-size: 16px; line-height: 24px; }
+  li:not(:last-child):not(:has(+ .more)) { padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
+  li:last-child { padding-bottom: 12px; }
+  .more { padding-top: 0; }
+  .key { grid-area: 1 / 1; }
+  .score { grid-area: 1 / 2; }
+  .value { grid-row: 2; }
+  .amount { grid-row: 2; }
+  .score, .amount { text-align: right; }
+  .more .score { display: none; }
+
+  @media (min-width: 640px) {
+    .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .json { margin-top: 0; }
+  }
+  @media (min-width: 1080px) {
+    .hero { height: 828px; padding: 48px 0 0; overflow: hidden; }
+    .intro { display: flex; justify-content: space-between; height: 196px; }
+    .intro > div { width: 411px; padding-top: 4px; }
+    h1 { width: 11.1em; }
+    .lead { margin-top: 0; font-size: 18px; line-height: 28px; }
+    .btns { margin-top: 20px; }
+    .box { margin-top: 0; }
+    .stage { --u: calc(100cqw / 1280); display: block; position: relative; height: 584px; }
+    .photo { position: absolute; z-index: 1; width: calc(628 * var(--u)); }
+    .json {
+      position: absolute; left: calc(652 * var(--u)); width: calc(628 * var(--u)); height: calc(689 * var(--u));
+      padding: 0; border: 0; border-radius: 10px; box-shadow: var(--shadow);
+    }
+    .names { display: flex; justify-content: space-between; padding: 22px calc(40 * var(--u)) 0; }
+    li {
+      position: absolute; left: calc(40 * var(--u)); right: calc(40 * var(--u)); top: calc((var(--y) - 18) * var(--u));
+      height: calc(36 * var(--u)); padding: 0 !important; align-items: center;
+      grid-template-columns: calc(148 * var(--u)) 1fr auto calc(64 * var(--u));
+      font-size: max(14px, calc(17 * var(--u))); white-space: nowrap; border-bottom: 1px solid var(--hair);
+    }
+    .key, .score, .value, .amount { grid-area: auto; }
+    .score, .more .score { display: block; }
+    .mono { font-size: max(13px, calc(14 * var(--u))); }
+    .lines { display: block; position: absolute; z-index: 1; inset: 0 auto auto 0; width: 100%; fill: var(--green); stroke: var(--green); stroke-width: 1.5; pointer-events: none; }
+    .lines g { transition: opacity 200ms, stroke-width 200ms; }
+    .pointing .lines g:not(.hot) { opacity: 0.25; }
+    .lines g.hot { stroke-width: 3; }
+
+    /* On load, each line is drawn from the photo to the field it fills. */
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.m-enter) .lines path { stroke-dasharray: 1; animation: draw 420ms cubic-bezier(0.65, 0, 0.35, 1) backwards; animation-delay: calc(250ms + var(--i) * 90ms); }
+      :global(.m-enter) .lines .end { animation: appear 120ms linear backwards; animation-delay: calc(640ms + var(--i) * 90ms); }
+      :global(.m-enter) li > * { animation: appear 240ms ease-out backwards; animation-delay: calc(600ms + var(--i) * 90ms); }
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger'
+  import { linkParts, moving } from '../lib/motion'
+
+  const stage = document.querySelector<HTMLElement>('.stage')!
+  linkParts(stage)
+
+  if (moving()) {
+    gsap.registerPlugin(ScrollTrigger)
+    const photo = stage.querySelector<HTMLElement>('.photo')!
+    const beam = stage.querySelector('.beam')!
+    const fields = [...stage.querySelectorAll<SVGRectElement>('.field')]
+    const rows = [...stage.querySelectorAll('li')]
+    const bottoms = fields.map((f) => f.y.baseVal.value + f.height.baseVal.value)
+    const LAST = 1300
+
+    /** Puts the beam at a height on the photo, and marks each field it has passed. */
+    const read = (y: number) => {
+      const reading = y > 0 && y < LAST
+      const last = bottoms.findLastIndex((b) => b <= y)
+      stage.classList.toggle('reading', reading)
+      beam.setAttribute('transform', `translate(0 ${y})`)
+      fields.forEach((f, i) => f.classList.toggle('read', i <= last))
+      rows.forEach((li, i) => li.classList.toggle('on', reading && i === last))
+    }
+
+    const mm = gsap.matchMedia()
+
+    // On small screens the invoice is read as it scrolls past.
+    mm.add('(max-width: 1079.98px)', () => {
+      const at = { y: 0 }
+      gsap.to(at, {
+        y: LAST,
+        ease: 'none',
+        onUpdate: () => read(at.y),
+        scrollTrigger: { start: 0, end: () => Math.max(240, photo.getBoundingClientRect().bottom + scrollY - innerHeight * 0.55), scrub: 0.4, invalidateOnRefresh: true },
+      })
+      return () => read(0)
+    })
+
+    // On wide screens the hero stays put while each field lifts off the paper and lands in its row.
+    mm.add('(min-width: 1080px)', () => {
+      const hero = stage.closest<HTMLElement>('.hero')!
+      const intro = hero.querySelector<HTMLElement>('.intro')!
+      const lines = [...stage.querySelectorAll('.lines g')]
+      const unit = () => photo.offsetWidth / 1440
+      const READ = 6
+
+      const chips = fields.map((f) => {
+        const chip = document.createElement('div')
+        const { x, y, width, height } = f
+        const [left, top, w, h] = [x, y, width, height].map((v) => v.baseVal.value)
+        chip.className = 'chip'
+        chip.style.cssText = `left:${left / 14.4}%;top:${top / 15.8}%;width:${w / 14.4}%;height:${h / 15.8}%;background:url("${photo.querySelector('img')!.currentSrc}") ${(left / (1440 - w)) * 100}% ${(top / (1580 - h)) * 100}% / ${144000 / w}% ${158000 / h}%`
+        photo.append(chip)
+        return { chip, left, top, h }
+      })
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: hero, start: 'top top', end: '+=1700', pin: true, scrub: 0.5, invalidateOnRefresh: true, refreshPriority: 1 },
+      })
+      const starts = bottoms.map((b) => 1.2 + (b / LAST) * READ)
+      const cells = rows.map((li) => [...li.querySelectorAll<HTMLElement>('.value, .amount, .score')])
+      const paths = lines.map((g) => g.querySelector('path')!)
+      const dots = lines.map((g) => [...g.querySelectorAll('circle')])
+      const part = gsap.utils.clamp(0, 1)
+
+      /** Fades the values and their lines, then brings each back as its field lands. It depends only on the time, so scrolling back undoes it exactly. */
+      const draw = (t: number) => {
+        read(part((t - 1.2) / READ) * LAST)
+        const gone = part((t - 0.2) / 0.6)
+        const show = (el: HTMLElement | SVGElement, back: number, least: number) => (el.style.opacity = gone ? String(1 - gone * (1 - least) * (1 - part(back))) : '')
+        starts.forEach((start, i) => {
+          cells[i].forEach((el) => show(el, (t - start - 0.75) / 0.3, 0.1))
+          dots[i].forEach((el, end) => show(el, (t - start - end * 0.6) / 0.2, 0))
+          paths[i].style.strokeDasharray = gone ? '1 1' : ''
+          paths[i].style.strokeDashoffset = gone ? String(gone * (1 - part((t - start) / 0.8))) : ''
+          chips[i].chip.style.opacity = String(Math.min(part((t - start) / 0.05), 1 - part((t - start - 0.8) / 0.25)))
+        })
+      }
+
+      tl.fromTo(intro, { y: 0, opacity: 1 }, { y: -140, opacity: 0, duration: 1 }, 0)
+        .fromTo(stage, { y: 0 }, { y: () => Math.max(16, (innerHeight - photo.offsetHeight) / 2) - (stage.getBoundingClientRect().top - hero.getBoundingClientRect().top - Number(gsap.getProperty(stage, 'y'))), duration: 1.2, ease: 'power1.inOut' }, 0)
+      chips.forEach(({ chip, left, top, h }, i) => {
+        const rowY = Number(rows[i].style.getPropertyValue('--y')) * (1440 / 628)
+        tl.fromTo(chip, { x: 0, y: 0, scale: 1 }, { x: () => (1925 - left) * unit(), y: () => (rowY - top - h / 2) * unit(), scale: Math.min(0.85, 76 / h), duration: 0.9, ease: 'power2.inOut' }, starts[i])
+      })
+      tl.to({}, { duration: 0.9 })
+      tl.eventCallback('onUpdate', () => draw(tl.time()))
+
+      // The buttons fade as the invoice is read, so reaching them by keyboard goes back to the top.
+      const back = () => scrollY > hero.offsetTop + 40 && scrollTo({ top: 0, behavior: 'instant' })
+      intro.addEventListener('focusin', back)
+      return () => {
+        intro.removeEventListener('focusin', back)
+        draw(0)
+        chips.forEach(({ chip }) => chip.remove())
+      }
+    })
+  }
+</script>

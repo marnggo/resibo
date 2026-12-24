@@ -1,0 +1,51 @@
+---
+import Credit from './Credit.astro'
+import { EMAIL, NAV, SIGN_UP, to } from '../data/site'
+---
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h2>Send your first invoice</h2>
+        <p class="lead soft">Your first 100 pages every month are free.</p>
+        <a class="btn btn-mint wide-phone" href={SIGN_UP}>Get an API key</a>
+      </div>
+      <nav aria-label="Footer">
+        <ul>{NAV.map((n) => <li><a class="link" href={n.href}>{n.label}</a></li>)}</ul>
+        <ul>
+          <li><a class="link" href={SIGN_UP}>Sign in</a></li>
+          <li><a class="link" href={`mailto:${EMAIL}`}>Email us</a></li>
+        </ul>
+        <ul class="soft">
+          <li><a class="link" href={to('/privacy')}>Privacy</a></li>
+          <li><a class="link" href={to('/terms')}>Terms</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="legal">
+      <p class="soft">© {new Date().getFullYear()} Resibo, a mockup to showcase design and development</p>
+      <Credit />
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { background: var(--ink); color: #fff; padding: 72px 0 32px; overflow: clip; }
+  footer :focus-visible { outline-color: var(--mint); }
+  .soft { color: var(--on-dark); }
+  .btn { margin-top: 24px; }
+  nav { display: flex; justify-content: space-between; margin-top: 56px; font-size: 16px; }
+  li { line-height: 44px; }
+  nav .link { display: inline-block; line-height: 24px; padding-block: 10px; background-position: 0 calc(100% - 8px); }
+  .legal { margin-top: 40px; font-size: 16px; line-height: 24px; display: grid; gap: 12px; }
+  @media (min-width: 860px) {
+    footer { padding: 96px 0 48px; }
+    .top { display: flex; justify-content: space-between; gap: 48px; }
+    .btn { margin-top: 28px; }
+    nav { margin-top: 8px; gap: 96px; }
+    li { line-height: 36px; }
+    nav .link { padding-block: 6px; background-position-y: calc(100% - 4px); }
+    .legal { margin-top: 80px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  }
+</style>

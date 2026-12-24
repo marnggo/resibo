@@ -1,0 +1,101 @@
+---
+import { NAV, SIGN_UP, to } from '../data/site'
+import Logo from './Logo.astro'
+
+interface Props {
+  /** `form` keeps only the logo on wide screens, `account` is the signed-in bar. */
+  kind?: 'site' | 'form' | 'account'
+}
+const { kind = 'site' } = Astro.props
+const path = Astro.url.pathname.replace(/(\.html|\/)$/, '')
+---
+
+<header class:list={['bar', kind]}>
+  <div class="wrap row">
+    <a class="skip btn btn-dark" href="#main">Skip to content</a>
+    <a class="home" href={to('/')} aria-label="Resibo home"><Logo /></a>
+    {
+      kind === 'account' ? (
+        <nav class="account-links" aria-label="Main">
+          <a class="link" href={to('/docs')}>Docs</a>
+          <span class="muted"><span class="email" data-email>dev@yourcompany.example</span><span class="short">Account</span></span>
+        </nav>
+      ) : (
+        <>
+          <nav class="links" aria-label="Main">
+            {NAV.map((n) => <a class="link" href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+            <a class="link" href={SIGN_UP}>Sign in</a>
+            <a class="btn btn-dark" href={SIGN_UP}>Get an API key</a>
+          </nav>
+          <button class="btn btn-light open" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        </>
+      )
+    }
+  </div>
+</header>
+
+{
+  kind !== 'account' && (
+    <dialog id="menu" aria-label="Menu">
+      <div class="wrap sheet">
+        <div class="row">
+          <a class="home" href={to('/')} aria-label="Resibo home"><Logo /></a>
+          <button class="btn btn-light close" type="button">Close</button>
+        </div>
+        <nav aria-label="Menu">
+          {[...NAV, { href: SIGN_UP, label: 'Sign in' }].map((n, i) => <a href={n.href} style={`--i:${i}`} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <a class="btn btn-dark btn-tall" href={SIGN_UP}>Get an API key</a>
+      </div>
+    </dialog>
+  )
+}
+
+<style>
+  .row { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .home { display: flex; align-items: center; min-height: 44px; }
+  .skip { position: absolute; left: var(--gutter); top: 10px; z-index: 2; }
+  .skip:not(:focus) { clip-path: inset(50%); width: 1px; min-height: 0; height: 1px; padding: 0; overflow: hidden; }
+  .links { display: none; }
+  .links, .account-links { align-items: center; gap: 36px; font-size: 16px; line-height: 24px; font-weight: 500; }
+  .account-links { display: flex; }
+  .account-links .muted { font-weight: 400; }
+  .links .link, .account-links .link { padding-block: 10px; background-position-y: calc(100% - 8px); }
+  .email { display: none; }
+
+  dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; background: var(--paper); color: inherit; }
+  .sheet { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 24px; }
+  .sheet nav { padding: 16px 0 24px; }
+  .sheet nav a { display: flex; align-items: center; height: 72px; border-bottom: 1px solid var(--line); font-size: 28px; font-weight: 500; letter-spacing: -0.03em; }
+  .sheet nav a[aria-current] { color: var(--green); }
+  .sheet > .btn { margin-top: auto; }
+
+  dialog[open] :is(nav a, .sheet > .btn) { animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 4) * 45ms); }
+  .sheet nav a { transition: padding-left 180ms; }
+  .sheet nav a:active { padding-left: 12px; }
+
+  @media (min-width: 640px) {
+    .email { display: inline; }
+    .short { display: none; }
+  }
+  @media (min-width: 860px) {
+    .row { height: 72px; }
+    .links { display: flex; }
+    .open { display: none; }
+    .form .links { display: none; }
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('#menu')
+  const open = document.querySelector<HTMLButtonElement>('.open')
+  if (menu && open) {
+    open.addEventListener('click', () => {
+      menu.showModal()
+      open.setAttribute('aria-expanded', 'true')
+    })
+    menu.querySelector('.close')!.addEventListener('click', () => menu.close())
+    menu.addEventListener('close', () => open.setAttribute('aria-expanded', 'false'))
+    matchMedia('(min-width: 860px)').addEventListener('change', () => menu.close())
+  }
+</script>

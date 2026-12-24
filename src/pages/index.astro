@@ -1,0 +1,96 @@
+---
+import Bands from '../components/Bands.astro'
+import Code from '../components/Code.astro'
+import CodeTabs from '../components/CodeTabs.astro'
+import Documents from '../components/Documents.astro'
+import Hero from '../components/Hero.astro'
+import Misreads from '../components/Misreads.astro'
+import Volume from '../components/Volume.astro'
+import { RESPONSE } from '../data/code'
+import { SIGN_UP, to } from '../data/site'
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Resibo: the invoice API for accounting software" description="Send a photo or a PDF of an invoice, and Resibo returns the supplier, date, line items, VAT and total as data. Your first 100 pages a month are free.">
+  <Hero />
+  <Documents />
+
+  <section class="section screen">
+    <div class="wrap pair">
+      <div class="request">
+        <h2>One request for each document</h2>
+        <p>There are no templates to draw and nothing to train for a new supplier.</p>
+        <a class="btn btn-light wide-only" href={to('/docs')}>Read the docs</a>
+        <CodeTabs />
+      </div>
+      <Code code={RESPONSE} class="response" see />
+      <a class="btn btn-light wide-phone phone-only" href={to('/docs')}>Read the docs</a>
+    </div>
+  </section>
+
+  <section class="section white screen">
+    <div class="wrap">
+      <div class="split-head">
+        <div>
+          <h2>Misreads in every 1,000 fields</h2>
+          <p class="lead">Each square is one field in our test set, and a dark square is one we got wrong.</p>
+        </div>
+        <a class="btn btn-light wide-only" href={to('/accuracy#method')}>Read the test method</a>
+      </div>
+      <Misreads />
+      <a class="btn btn-light wide-phone phone-only" href={to('/accuracy#method')}>Read the test method</a>
+    </div>
+  </section>
+
+  <section class="section screen">
+    <div class="wrap pair">
+      <div class="price">
+        <h2>Pricing by the page</h2>
+        <p class="strong volume" data-out="pages">5,000 pages a month</p>
+        <Volume />
+        <p class="cost" data-out="cost">₱7,350</p>
+        <p class="explain" data-out="explain">The first 100 pages are free, and the other 4,900 cost ₱1.50 each.</p>
+      </div>
+      <div class="bands">
+        <Bands />
+        <p>Each price applies only to the pages inside its band, so a busy month never reprices the pages before it.</p>
+        <div class="btns">
+          <a class="btn btn-dark wide-only" href={SIGN_UP}>Get an API key</a>
+          <a class="btn btn-light" href={to('/pricing#months')}>Compare monthly costs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .wide-only { display: none; }
+  .phone-only { margin-top: 32px; }
+  .request :global(.tabs) { margin-top: 28px; }
+  .pair :global(.response) { margin-top: 2px; }
+
+  .price { background: var(--mint); border-radius: 16px; padding: 28px 24px; }
+  .volume { margin: 72px 0 4px; }
+  .cost { font-size: clamp(56px, 19.5vw, 76px); line-height: 80px; font-weight: 500; letter-spacing: -0.04em; margin: 20px 0 8px -3px; }
+  .explain { min-height: 52px; }
+  .bands { margin-top: 20px; }
+  .bands p, .bands .btns { margin-top: 24px; }
+
+  @media (min-width: 1080px) {
+    .wide-only { display: inline-flex; }
+    .phone-only { display: none; }
+    .pair { display: flex; justify-content: space-between; gap: 24px; }
+    .request { width: 519px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+    .request p { max-width: 411px; }
+    .request .btn { margin: 24px 0 32px; }
+    .request :global(.tabs) { flex: none; margin-top: auto; width: 100%; }
+    .pair :global(.response) { flex: 0 1 736px; min-height: 660px; margin: 0; padding: 44px 48px; font-size: 15px; line-height: 26px; }
+    .price { flex: 0 1 628px; min-height: 660px; padding: 44px 48px; display: flex; flex-direction: column; }
+    .volume { margin: auto 0 4px; font-size: 20px; }
+    .cost { font-size: clamp(96px, 8.4vw, 120px); line-height: 1; margin: 36px 0 16px -5px; }
+    .explain { max-width: 400px; min-height: 84px; }
+    .bands { width: 519px; margin-top: -16px; }
+    .bands p { margin-top: 32px; }
+    .bands .btns { margin-top: 28px; }
+  }
+</style>

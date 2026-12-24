@@ -1,0 +1,17 @@
+---
+import { BANDS, peso } from '../lib/pricing'
+---
+
+<ul class="rows bands">
+  {BANDS.map((b, i) => <li data-band={i}><span>{b.label}</span> <span class="price">{b.rate ? peso(b.rate, 2) : 'Free'}</span></li>)}
+</ul>
+
+<style>
+  li { height: 76px; position: relative; }
+  li::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--green); transform: scaleX(var(--used, 0)); transform-origin: 0; }
+  .price { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; }
+  @media (min-width: 1080px) {
+    li { height: 112px; font-size: 20px; }
+    .price { font-size: 38px; }
+  }
+</style>

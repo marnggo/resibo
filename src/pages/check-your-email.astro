@@ -1,0 +1,50 @@
+---
+import { SIGN_UP, to } from '../data/site'
+import Split from '../layouts/Split.astro'
+import { demo } from '../lib/api'
+---
+
+<Split title="Check your email for the Resibo link" description="Open the link to see your Resibo API key.">
+  <h1 class="inner">Check your email</h1>
+  {
+    demo ? (
+      <p class="lead">This is a demo, so no email was sent. On a real site, <span class="strong" data-email>your work email</span> would now receive a link that opens the key.</p>
+    ) : (
+      <p class="lead">We sent a link to <span class="strong" data-email>your work email</span>. It works once, and it expires in 30 minutes.</p>
+    )
+  }
+  {demo && <a class="btn btn-dark btn-tall wide open-key" href={to('/api-key')}>Open the example key</a>}
+  <div class="btns">
+    {!demo && <button class="btn btn-light" type="button" data-again>Send it again</button>}
+    <a class="btn btn-light" href={SIGN_UP}>Change the email</a>
+  </div>
+  <p class="status" role="status"></p>
+  {!demo && <p class="note">If nothing arrives in a few minutes, look in your spam folder.</p>}
+</Split>
+
+<style>
+  [data-email] { overflow-wrap: anywhere; }
+  .open-key { margin-top: 32px; }
+  .btns { margin-top: 32px; }
+  .open-key + .btns { margin-top: 12px; }
+  .btns .btn { padding-inline: 16px; }
+  .note { margin-top: 32px; font-size: 16px; line-height: 24px; }
+</style>
+
+<script>
+  import { act, post } from '../lib/api'
+  import { SIGN_UP } from '../data/routes'
+
+  const email = sessionStorage.getItem('email')
+  // Nothing was sent from this tab, so the page would not be true.
+  if (!email) location.replace(SIGN_UP)
+  else document.querySelector('[data-email]')!.textContent = email
+
+  const button = document.querySelector<HTMLButtonElement>('[data-again]')
+  button?.addEventListener('click', () =>
+    act(button, document.querySelector<HTMLElement>('main .status')!, async () => {
+      await post('/login-links', { email })
+      return 'We sent a new link, and the old one no longer works.'
+    }),
+  )
+</script>

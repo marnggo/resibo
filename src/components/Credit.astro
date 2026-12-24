@@ -1,0 +1,17 @@
+---
+import { AUTHOR } from '../data/site'
+---
+
+<p class="credit">
+  <span>Designed and built by {AUTHOR.name}</span>
+  <span class="links">
+    <a class="link inline" href={AUTHOR.website} target="_blank" rel="noopener">marn.works</a>
+    <a class="link inline" href={AUTHOR.github} target="_blank" rel="noopener">GitHub</a>
+  </span>
+</p>
+
+<style>
+  .credit { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; font-size: 16px; line-height: 24px; }
+  .links { display: flex; gap: 20px; }
+  a { padding-block: 10px; background-position-y: calc(100% - 9px); font-weight: 500; }
+</style>

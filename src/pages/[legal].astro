@@ -1,0 +1,25 @@
+---
+import { EMAIL } from '../data/site'
+import Base from '../layouts/Base.astro'
+
+// Placeholders until the real documents exist. Sign-up links to both.
+export const getStaticPaths = () => [
+  { params: { legal: 'privacy' }, props: { name: 'Privacy policy' } },
+  { params: { legal: 'terms' }, props: { name: 'Terms of service' } },
+]
+const { name } = Astro.props
+---
+
+<Base white title={`${name} for Resibo`} description={`The Resibo ${name.toLowerCase()}.`} noindex>
+  <section class="white">
+    <div class="wrap">
+      <h1 class="inner">{name}</h1>
+      <p class="lead">This document is not published yet. Until it is, email us at <a class="link inline" href={`mailto:${EMAIL}`}>{EMAIL}</a> with any question.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  section { padding: 64px 0 var(--pad); min-height: 60vh; }
+  .lead { max-width: 620px; }
+</style>

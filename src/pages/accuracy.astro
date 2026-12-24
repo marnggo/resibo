@@ -1,0 +1,158 @@
+---
+import { Image } from 'astro:assets'
+import Misreads from '../components/Misreads.astro'
+import Squares from '../components/Squares.astro'
+import { FIELDS, MISREADS_BY_TYPE, to } from '../data/site'
+import Base from '../layouts/Base.astro'
+
+const worst = Math.max(...MISREADS_BY_TYPE.flatMap((t) => t.misreads))
+const shade = (n: number) => `background:rgb(11 31 22 / ${(0.04 + (0.92 * n) / worst).toFixed(2)})${n > 90 ? ';color:#fff' : ''}`
+const limits = [
+  { name: 'Check nothing', checked: 0, bad: 24 },
+  { name: 'Check scores under 0.95', checked: 90, bad: 4 },
+  { name: 'Check scores under 0.98', checked: 210, bad: 1 },
+]
+const method = [
+  ['Documents', '3,000 documents, split equally between handwritten invoices, photographed receipts and PDFs.'],
+  ['Right answers', 'Two people type each document by hand, and a third settles anything they disagree on.'],
+  ['What counts', 'One wrong character makes the whole field a misread, and so does a field we miss.'],
+  ['Timing', 'We run the same test before each release and publish the result here, even when it gets worse.'],
+]
+---
+
+<Base white title="Resibo accuracy: misreads for each invoice field" description="How often Resibo misreads the total, date, supplier, VAT and line items on handwritten invoices, receipts and PDFs, and how we test it.">
+  <section class="white first">
+    <div class="wrap">
+      <h1 class="inner">Invoice accuracy, field by field</h1>
+      <p class="lead narrow">These are the misreads in every 1,000 fields. Each square is one field, and a dark square is one we got wrong.</p>
+      <Misreads />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Handwriting causes most misreads</h2>
+      <p class="lead">The darker the cell, the more fields we got wrong in every 1,000.</p>
+      <table class="heat" role="table">
+        <thead role="rowgroup">
+          <tr role="row"><td role="cell"></td>{FIELDS.map((f) => <th class="strong" scope="col" role="columnheader">{f}</th>)}</tr>
+        </thead>
+        <tbody role="rowgroup">
+          {
+            MISREADS_BY_TYPE.map((t, i) => (
+              <tr role="row" data-see>
+                <th class="type" scope="row" role="rowheader">
+                  <span><span class={`thumb t${i}`}><Image src={t.image} alt="" widths={[240, 480]} sizes="280px" /></span>{t.name}</span>
+                </th>
+                {t.misreads.map((n, j) => <td role="cell" style={`${shade(n)};--j:${j}`}><span class="label" aria-hidden="true">{FIELDS[j]}</span><span data-count>{n}</span></td>)}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="wrap">
+      <h2>Send low scores to a person</h2>
+      <p class="lead narrow">A green square goes to a person because its score is low, and a dark square is a misread that gets through.</p>
+      <div class="limits">
+        {
+          limits.map((l) => (
+            <div data-see>
+              <h3>{l.name}</h3>
+              <Squares bad={l.bad} checked={l.checked} cols={40} pitch={10.3} size={7} />
+              <ul class="rows">
+                <li><span>Fields a person checks</span> <span class="strong" data-tally="checked">{l.checked}</span></li>
+                <li><span>Misreads that get through</span> <span class="strong" data-tally="bad">{l.bad}</span></li>
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="wrap method">
+      <div>
+        <h2>The test method</h2>
+        <a class="btn btn-light wide-only" href={to('/accuracy-results.csv')} download>Download the results</a>
+      </div>
+      <dl>{method.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <a class="btn btn-light wide-phone phone-only" href={to('/accuracy-results.csv')} download>Download the results</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .first { padding: 32px 0 var(--pad); }
+  .narrow { max-width: 720px; }
+  .wide-only { display: none; }
+  .phone-only { margin-top: 32px; }
+
+  .heat tbody td { transition: opacity 200ms, scale 200ms; }
+  .heat tbody:hover td:not(:hover) { opacity: 0.45; }
+  .heat tbody:not(:has(td:hover)) td { opacity: 1; }
+  @media (hover: hover) {
+    .heat tbody td:hover { scale: 1.03; }
+  }
+  @media screen {
+    :global(.motion) tr[data-see]:not(.seen) td { opacity: 0; }
+    :global(.motion) .seen td { animation: wipe 420ms ease-out calc(var(--j) * 80ms) backwards; }
+  }
+  .label { font-size: 16px; font-weight: 400; letter-spacing: 0; }
+  .limits { display: grid; gap: 40px; margin-top: 40px; }
+  .limits :global(svg) { margin: 16px 0; }
+  .limits li { height: 48px; }
+  dl > div { margin-top: 24px; }
+  dt { font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
+  dd { margin-top: 8px; }
+
+  @media (min-width: 640px) and (max-width: 859.98px) {
+    .limits > div { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 32px; }
+    .limits :global(svg) { grid-area: 1 / 1 / 3 / 2; margin: 0; }
+    .limits ul { margin-top: 8px; }
+  }
+  @media (max-width: 859.98px) {
+    .heat, .heat tbody, .heat tr { display: block; }
+    .heat thead, .thumb { display: none; }
+    .heat tr { margin-top: 32px; }
+    .type { display: block; margin-bottom: 12px; font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
+    .heat td { display: flex; justify-content: space-between; align-items: center; height: 48px; padding: 0 16px; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; border-bottom: 2px solid var(--paper); }
+    .heat td:nth-child(2) { border-radius: 10px 10px 0 0; }
+    .heat td:last-child { border-radius: 0 0 10px 10px; }
+  }
+  @media (min-width: 860px) {
+    .wide-only { display: inline-flex; }
+    .phone-only { display: none; }
+    .label { display: none; }
+    .heat { table-layout: fixed; border-collapse: separate; border-spacing: 4px; margin: 44px -4px 0; width: calc(100% + 8px); }
+    .heat thead td { width: 32.4%; }
+    .heat thead th { padding: 0 0 10px 20px; }
+    .type > span { display: flex; align-items: center; gap: 24px; font-size: 20px; font-weight: 500; }
+    .thumb { flex: none; position: relative; width: 173px; height: 136px; border-radius: 10px; overflow: hidden; }
+    .thumb :global(img) { position: absolute; left: 0; top: 0; width: 237px; max-width: none; }
+    .t1 :global(img) { left: -80px; width: 400px; }
+    .heat tbody td { height: 136px; padding: 0 20px; border-radius: 4px; font-size: clamp(32px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.03em; }
+    .limits { grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: 64px; }
+    .method { display: flex; justify-content: space-between; gap: 48px; }
+    .method .btn { margin-top: 28px; }
+    dl { flex: 0 1 736px; margin-top: -20px; }
+    dl > div { display: flex; margin: 0; padding: 28px 0; border-bottom: 1px solid var(--line); }
+    dt { flex: 0 0 237px; font-size: 24px; line-height: 32px; }
+    dd { margin-top: 2px; }
+  }
+  @media (min-width: 860px) and (max-width: 1079.98px) {
+    .thumb { width: 100px; height: 100px; }
+    .thumb :global(img) { width: 150px; }
+    .t1 :global(img) { width: 240px; left: -50px; }
+    .heat tbody td { height: 100px; }
+    .type > span { font-size: 18px; gap: 16px; }
+    dt { flex-basis: 170px; }
+  }
+  @media (min-width: 1080px) {
+    .first { padding: 64px 0 90px; min-height: 828px; }
+  }
+</style>

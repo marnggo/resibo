@@ -1,0 +1,31 @@
+---
+import squares from '../data/squares.json'
+
+/** 1,000 squares, one for each field: dark ones are misreads, green ones go to a person. */
+interface Props {
+  bad: number
+  checked?: number
+  cols: number
+  pitch: number
+  size: number
+}
+const { bad, checked = 0, cols, pitch, size } = Astro.props
+const picks = squares[`${bad}-${checked}` as keyof typeof squares]
+const id = `p${cols}`
+const width = (cols - 1) * pitch + size
+const height = (1000 / cols - 1) * pitch + size
+const path = (cells: number[]) =>
+  [...cells].sort((a, b) => a - b).map((c) => `M${+((c % cols) * pitch).toFixed(1)} ${+(Math.floor(c / cols) * pitch).toFixed(1)}h${size}v${size}h-${size}z`).join('')
+---
+
+<svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} data-cols={cols} data-pitch={pitch} data-size={size} aria-hidden="true">
+  <pattern id={id} width={pitch} height={pitch} patternUnits="userSpaceOnUse"><path d={`M0 0h${size}v${size}h-${size}z`} fill="#C9D3CC" /></pattern>
+  <rect width={width} height={height} fill={`url(#${id})`} />
+  <path class="swell" fill="#8FA398" />
+  {checked > 0 && <path data-cells="checked" d={path(picks.checked)} fill="#35D38B" />}
+  <path data-cells="bad" d={path(picks.bad)} fill="#0B1F16" />
+</svg>
+
+<style>
+  svg { width: 100%; height: auto; }
+</style>

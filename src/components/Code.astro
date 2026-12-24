@@ -1,0 +1,40 @@
+---
+interface Props {
+  code: string
+  class?: string
+  /** Prints the lines when the block is scrolled to. */
+  see?: boolean
+}
+const { code, class: className, see } = Astro.props
+const html = code
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/«/g, '<span>')
+  .replace(/»/g, '</span>')
+  // ¦4 and ¦6 mark where a line breaks on a phone, and how far it is indented there.
+  .replace(/¦(\d) /g, '<i class="nl nl$1"> </i>')
+---
+
+<pre class:list={['code', className]} data-see={see} style={see && `--lines:${code.split('\n').length}`}><code set:html={html} /></pre>
+
+<style is:global>
+  .code { background: var(--ink); color: #e6eee8; margin-inline: calc(-1 * var(--gutter)); padding: 24px var(--gutter); font: 400 13px/22px var(--mono); overflow-x: auto; tab-size: 2; }
+  .code code { font: inherit; }
+  @media screen {
+    .motion .code[data-see]:not(.seen) code { opacity: 0; }
+    .motion .code.seen code { display: block; animation: print calc(var(--lines) * 42ms) steps(var(--lines)) backwards; }
+  }
+  .code i { font-style: normal; }
+  .code .ln { display: block; }
+  @media (max-width: 639.98px) {
+    /* CSS drops the first space after \A. */
+    .code .nl { font-size: 0; line-height: 0; }
+    .code .nl::before { content: '\A     '; font-size: 13px; }
+    .code .nl6::before { content: '\A       '; }
+  }
+  .code span { color: #7fe5b4; }
+  .code :focus-visible { outline-color: var(--mint); }
+  @media (min-width: 640px) {
+    .code { margin-inline: 0; padding: 28px 32px; border-radius: 12px; font-size: 14px; line-height: 24px; }
+  }
+</style>

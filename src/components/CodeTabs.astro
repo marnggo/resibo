@@ -1,0 +1,104 @@
+---
+import { CURL, NODE, PYTHON } from '../data/code'
+import Code from './Code.astro'
+const tabs = [
+  { id: 'curl', name: 'cURL', code: CURL },
+  { id: 'node', name: 'Node', code: NODE },
+  { id: 'python', name: 'Python', code: PYTHON },
+]
+---
+
+<div class="code tabs">
+  <fieldset>
+    <legend class="sr">Language</legend>
+    {tabs.map((t, i) => <label><input class="sr" type="radio" name="language" value={t.id} checked={i === 0} /><b>{t.name}</b></label>)}
+    <span class="line" hidden></span>
+  </fieldset>
+  <div class="panels">
+    {tabs.map((t) => <Code code={t.code} class={`panel ${t.id}`} />)}
+  </div>
+</div>
+
+<style>
+  fieldset { display: flex; gap: 24px; margin: -10px 0 10px; font: 500 15px/24px var(--sans); position: relative; }
+  label { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+  b { font-weight: inherit; color: #9db3a6; transition: color 150ms; }
+  label:hover b { color: #fff; }
+  :checked + b { color: #fff; box-shadow: 0 2px 0 var(--mint); }
+  :focus-visible + b { outline: 2px solid var(--mint); outline-offset: 4px; }
+  /* One line slides between the languages. Without the script, each has its own. */
+  .slides b { box-shadow: none; }
+  .line { position: absolute; left: 0; bottom: 8px; width: 1px; height: 2px; background: var(--mint); transform-origin: 0; }
+  .panels { position: relative; }
+  .tabs :global(.leaving) { display: block; position: absolute; inset: 0 0 auto; }
+  .tabs :global(.panel) { margin: 0; padding: 0; border-radius: 0; display: none; }
+  .tabs:has([value='curl']:checked) :global(.curl),
+  .tabs:has([value='node']:checked) :global(.node),
+  .tabs:has([value='python']:checked) :global(.python) { display: block; }
+</style>
+
+<script>
+  import { gsap } from 'gsap'
+  import { moving } from '../lib/motion'
+
+  const box = document.querySelector('.tabs')!
+  const fieldset = box.querySelector('fieldset')!
+  const line = box.querySelector<HTMLElement>('.line')!
+  const panels = box.querySelector<HTMLElement>('.panels')!
+  const inputs = [...box.querySelectorAll('input')]
+  const panel = (id: string) => panels.querySelector<HTMLElement>(`.${id}`)!
+  const chosen = () => inputs.findIndex((input) => input.checked)
+
+  /** Puts each line of a code block in its own element. The line break stays, so copied code is unchanged. */
+  function split(code: Element) {
+    code.innerHTML = code.innerHTML.split('\n').map((text, i, all) => `<i class="ln">${text}${i < all.length - 1 ? '\n' : ''}</i>`).join('')
+    return [...code.children]
+  }
+
+  /** Where the line belongs under the chosen language. */
+  const under = () => {
+    const name = inputs[chosen()].nextElementSibling as HTMLElement
+    return { x: name.offsetLeft, scaleX: name.offsetWidth }
+  }
+  const place = () => gsap.set(line, under())
+  line.hidden = false
+  fieldset.classList.add('slides')
+  place()
+  document.fonts.ready.then(place)
+  addEventListener('resize', place)
+
+  const lines = Object.fromEntries(inputs.map(({ value }) => [value, split(panel(value).querySelector('code')!)]))
+  const response = document.querySelector('.response')
+  const answer = response ? split(response.querySelector('code')!) : []
+  let current = chosen()
+  let scene: gsap.core.Timeline | undefined
+
+  box.addEventListener('change', () => {
+    scene?.progress(1)
+    const next = chosen()
+    const [from, to] = [inputs[current].value, inputs[next].value]
+    const side = Math.sign(next - current)
+    current = next
+    if (!moving() || !side) return place()
+
+    // The old code leaves the way the line is going, the box changes height, and the new code follows it in.
+    const old = panel(from)
+    old.classList.add('leaving')
+    const [before, after] = [old.offsetHeight, panel(to).offsetHeight]
+    scene = gsap
+      .timeline({
+        onComplete: () => {
+          old.classList.remove('leaving')
+          gsap.set([panels, ...lines[from], ...lines[to], ...answer], { clearProps: 'all' })
+        },
+      })
+      .to(line, { ...under(), duration: 0.45, ease: 'power3.inOut' }, 0)
+      .fromTo(lines[from], { x: 0, opacity: 1 }, { x: -28 * side, opacity: 0, duration: 0.22, stagger: 0.012, ease: 'power2.in' }, 0)
+      .fromTo(panels, { height: before }, { height: after, duration: 0.5, ease: 'power3.inOut' }, 0.05)
+      .fromTo(lines[to], { x: 36 * side, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, stagger: 0.03, ease: 'power3.out' }, 0.24)
+
+    // The request is sent again, so its answer dims and then comes back line by line.
+    if (response?.classList.contains('seen'))
+      scene.to(answer, { opacity: 0.18, duration: 0.25 }, 0).to(answer, { opacity: 1, duration: 0.3, stagger: 0.022 }, 0.55)
+  })
+</script>

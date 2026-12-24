@@ -1,0 +1,168 @@
+---
+import Code from '../components/Code.astro'
+import FieldMap from '../components/FieldMap.astro'
+import { CHECK, CURL, SET_KEY, SHORT_RESPONSE } from '../data/code'
+import { SIGN_UP } from '../data/site'
+import Base from '../layouts/Base.astro'
+
+const sections = [
+  { id: 'quickstart', name: 'Quickstart' },
+  { id: 'send', name: 'Send a document' },
+  { id: 'fields', name: 'Fields in the response' },
+  { id: 'confidence', name: 'Confidence scores' },
+  { id: 'errors', name: 'Errors' },
+]
+const params = [
+  ['file', 'A JPG, PNG, HEIC or PDF file of up to 20 MB'],
+  ['url', 'A link to the file, if you would rather not upload it'],
+  ['reference', 'Your own ID, which comes back unchanged'],
+]
+const errors = [
+  ['400', 'The request has no file', 'Attach a file or a link'],
+  ['401', 'The key is missing or was replaced', 'Check the X-Api-Key header'],
+  ['413', 'The file is over 20 MB', 'Send a smaller photo'],
+  ['422', 'We found no invoice in the picture', 'Ask for a clearer photo, which costs nothing'],
+  ['429', 'Too many requests came at once', 'Wait for the seconds given in Retry-After'],
+]
+---
+
+<Base white title="Resibo docs: send an invoice, get data back" description="Get a key, send a photo or a PDF, and read the supplier, date, line items, VAT and total. Covers the fields, confidence scores and errors.">
+  <div class="white page">
+    <div class="wrap cols">
+      <nav class="side" aria-label="On this page">
+        {sections.map((s) => <a href={`#${s.id}`}>{s.name}</a>)}
+      </nav>
+      <details class="jump">
+        <summary><span>Quickstart</span><svg width="14" height="9" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 1l6 6 6-6" /></svg></summary>
+        <nav aria-label="On this page">{sections.map((s) => <a href={`#${s.id}`}>{s.name}</a>)}</nav>
+      </details>
+
+      <div class="body">
+        <section id="quickstart">
+          <h1 class="inner">Invoice API docs</h1>
+          <p class="lead">Three steps take you from a key to your first invoice as data.</p>
+          <ol>
+            <li>
+              <div class="step"><span class="n" aria-hidden="true">1</span><div><h2 class="h3">Get a key</h2><p><a class="link inline" href={SIGN_UP}>Enter your work email</a>, and we will send a link that opens your key.</p></div></div>
+              <Code code={SET_KEY} />
+            </li>
+            <li>
+              <div class="step"><span class="n" aria-hidden="true">2</span><div><h2 class="h3">Send a photo or a PDF</h2><p>One file is one request, and a PDF can hold several pages.</p></div></div>
+              <Code code={CURL} />
+            </li>
+            <li>
+              <div class="step"><span class="n" aria-hidden="true">3</span><div><h2 class="h3">Read the fields</h2><p>Amounts are numbers and dates are in year, month, day order, so you can save them directly.</p></div></div>
+              <Code code={SHORT_RESPONSE} />
+            </li>
+          </ol>
+        </section>
+
+        <section id="send">
+          <h2>Send a document</h2>
+          <p class="text">Post the file to <code class="mono">/v1/read</code> with one of these fields.</p>
+          <dl class="list">{params.map(([k, v]) => <div><dt class="mono strong">{k}</dt><dd>{v}</dd></div>)}</dl>
+        </section>
+
+        <section id="fields">
+          <h2>Fields in the response</h2>
+          <p class="text">Every document returns the same fields, and one we cannot find comes back as null.</p>
+          <FieldMap />
+        </section>
+
+        <section id="confidence">
+          <h2>Confidence scores</h2>
+          <p class="text">Each field has a score from 0 to 1. Choose a limit, and send anything under it to a person.</p>
+          <Code code={CHECK} class="check" />
+        </section>
+
+        <section id="errors">
+          <h2>Errors</h2>
+          <p class="text">Every error returns a status code and a message you can show to your user.</p>
+          <dl class="list errors">{errors.map(([code, what, fix]) => <div><dt class="mono strong">{code}</dt><dd><span>{what}</span> <span class="muted">{fix}</span></dd></div>)}</dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding: 28px 0 var(--pad); }
+  .side { display: none; }
+  .jump { position: relative; margin-bottom: 32px; }
+  summary { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 18px; border: 1px solid var(--hair); border-radius: 24px; font-size: 16px; font-weight: 500; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .jump[open] svg { rotate: 180deg; }
+  .jump nav { position: absolute; z-index: 1; inset: 54px 0 auto; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  .jump nav a { display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; font-size: 16px; }
+  .jump nav a:hover { background: var(--paper); }
+
+  .body { min-width: 0; }
+  .body > section + section { margin-top: 56px; }
+  ol { list-style: none; }
+  li { margin-top: 40px; }
+  .step { display: flex; gap: 16px; }
+  .n { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--mint); display: grid; place-items: center; font-size: 16px; font-weight: 500; }
+  .h3 { font-size: 22px; line-height: 28px; letter-spacing: -0.02em; }
+  .h3 + p { margin-top: 8px; }
+  li :global(.code) { margin-top: 20px; }
+  code.mono { font-size: 16px; }
+  .list { margin-top: 20px; border-top: 1px solid var(--hair); }
+  .list > div { padding: 14px 0; border-bottom: 1px solid var(--hair); }
+  dd { font-size: 16px; line-height: 24px; }
+  .errors > div { display: flex; gap: 20px; padding: 16px 0; }
+  .errors dt { line-height: 24px; }
+  .errors dd span { display: block; }
+  .errors dd span:first-child { font-weight: 500; }
+  .body :global(.check) { margin-top: 24px; }
+
+  @media (min-width: 640px) {
+    li, .list > div { border-top: 0; }
+  }
+  @media (min-width: 1080px) {
+    .page { padding: 72px 0 120px; }
+    .cols { display: grid; grid-template-columns: 221px minmax(0, 1fr); gap: 40px; }
+    .jump { display: none; }
+    .side { display: block; position: sticky; top: 24px; align-self: start; }
+    .side a { display: flex; align-items: center; height: 44px; padding: 0 16px; margin-left: -16px; border-radius: 22px; font-size: 17px; color: var(--muted); transition: background-color 150ms, color 150ms; }
+    .side a:hover { color: var(--ink); }
+    .side a:first-child:not(:global(.spied) *), .side a[aria-current] { background: var(--paper); color: var(--ink); font-weight: 500; }
+    .body > section + section { margin-top: 96px; }
+    h2:not(.h3) { font-size: 40px; line-height: 44px; letter-spacing: -0.0325em; }
+    .h3 { font-size: 24px; line-height: 32px; }
+    li { display: flex; justify-content: space-between; gap: 32px; margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--hair); }
+    li:first-child { margin-top: 48px; }
+    .step { flex: 0 1 440px; }
+    li :global(.code) { flex: 0 0 519px; margin: 0; }
+    .text { max-width: 740px; }
+    .list > div { display: flex; align-items: center; min-height: 60px; padding: 0; gap: 0; }
+    .list dt { flex: 0 0 200px; }
+    .errors dt { flex-basis: 100px; }
+    dd { font-size: 18px; line-height: 28px; }
+    .errors dd { display: flex; }
+    .errors dd span:first-child { width: 420px; font-weight: 400; }
+  }
+  @media (min-width: 1080px) and (max-width: 1300px) {
+    li { display: block; }
+    li :global(.code) { margin-top: 20px; }
+    .errors dd span:first-child { width: 340px; }
+  }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.side a, .jump nav a')]
+  const jump = document.querySelector<HTMLDetailsElement>('.jump')!
+  const label = jump.querySelector('summary span')!
+  const sections = [...document.querySelectorAll<HTMLElement>('.body > section')]
+
+  function mark() {
+    const atEnd = innerHeight + scrollY >= document.body.scrollHeight - document.querySelector('footer')!.offsetHeight
+    const current = atEnd ? sections.at(-1)! : (sections.findLast((s) => s.getBoundingClientRect().top < innerHeight / 3) ?? sections[0])
+    links.forEach((a) => (a.hash === '#' + current.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')))
+    label.textContent = links.find((a) => a.hash === '#' + current.id)!.textContent
+  }
+  mark()
+  document.querySelector('.side')!.classList.add('spied')
+  addEventListener('scroll', mark, { passive: true })
+  jump.addEventListener('click', (e) => (e.target as Element).closest('a') && (jump.open = false))
+  document.addEventListener('click', (e) => jump.contains(e.target as Node) || (jump.open = false))
+</script>
