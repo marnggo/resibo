@@ -7,7 +7,7 @@
   --hair: #d3dbd5;
   --muted: #50645a;
   --on-dark: #b4c5bb;
-  --sans: 'Geist Variable', system-ui, sans-serif;
+  --sans: 'Libre Franklin Variable', system-ui, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, monospace;
   --shadow: 0 14px 34px rgb(11 31 22 / 0.16);
   --gutter: 24px;
@@ -30,7 +30,7 @@ fieldset { border: 0; min-width: 0; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-h1, h2, h3 { font-weight: 500; text-wrap: balance; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
 h1 { font-size: clamp(42px, 30.9px + 2.86vw, 72px); line-height: 1.03; letter-spacing: -0.04em; }
 h1.inner { font-size: clamp(42px, 33.8px + 2.1vw, 64px); line-height: 1.0625; letter-spacing: -0.0375em; }
 h2 { font-size: clamp(32px, 26px + 1.53vw, 48px); line-height: 1.09; letter-spacing: -0.035em; }
@@ -80,6 +80,8 @@ p { text-wrap: pretty; }
   padding-bottom: 2px; transition: background-size 150ms;
 }
 .link.inline { background-size: 100% 1px; }
+/* A second action beside or below a button, tall enough to tap. */
+.link.next { display: inline-block; flex: none; white-space: nowrap; padding-block: 10px; background-position-y: calc(100% - 9px); font-size: 16px; line-height: 24px; font-weight: 500; }
 .link[aria-current='page'] { background-image: linear-gradient(var(--green), var(--green)); background-size: 100% 2px; }
 @media (hover: hover) {
   .link:hover { background-size: 100% 1px; }
@@ -114,14 +116,11 @@ p { text-wrap: pretty; }
 /* While the notice is open, the page behind it neither scrolls nor plays its opening. */
 /* The background is the page's colour as the notice dims it, and shows where the scrollbar was. */
 .notice { overflow: hidden; scrollbar-gutter: stable; background: #67746d; }
+.notice:has(.mint-top) { background: #1c6745; }
 .notice main * { animation-play-state: paused !important; }
 @media screen {
   .motion [data-see]:not(.seen) :is([data-count], [data-tally], [data-cells]) { opacity: 0; }
 }
-
-/* Headings rise line by line. The padding keeps letters such as g and p whole inside the mask. */
-.line { white-space: nowrap; }
-.line-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 
 /* Pages fade into each other, and the header stays where it is. The fade is turned on in Base.astro. */
 @media (prefers-reduced-motion: no-preference) {

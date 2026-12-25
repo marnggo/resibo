@@ -95,3 +95,21 @@ import { DOCUMENTS, KEYS } from '../data/site'
     }
   }
 </style>
+
+<script>
+  import { gsap } from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger'
+  import { moving } from '../lib/motion'
+
+  // On wide screens a loose pile of paper straightens into the three columns.
+  if (moving()) {
+    gsap.registerPlugin(ScrollTrigger)
+    gsap.matchMedia().add('(min-width: 1080px)', () => {
+      const settle = (id: string, from: gsap.TweenVars) =>
+        gsap.from(`.docs .${id} .clip`, { ease: 'power1.out', ...from, scrollTrigger: { trigger: '.docs', start: 'top bottom', end: 'top 40%', scrub: 0.6, invalidateOnRefresh: true } })
+      settle('handwritten', { x: 330, y: 190, rotation: -13 })
+      settle('receipt', { y: 90, rotation: 5 })
+      settle('pdf', { x: -330, y: 230, rotation: 14 })
+    })
+  }
+</script>

@@ -32,10 +32,10 @@ const rows = [
     <div class="intro">
       <h1 id="hero-title">The invoice API for accounting software</h1>
       <div>
-        <p class="lead">Send a photo or a PDF, and every line comes back as data you can post to a ledger. Your first 100 pages a month are free.</p>
+        <p class="lead">Send a photo or a PDF, and every line comes back as data you can post to a ledger. The first 100 pages a month are free, and the rest cost ₱1.50 each or less.</p>
         <div class="btns">
           <a class="btn btn-dark" href={SIGN_UP}>Get an API key</a>
-          <a class="btn btn-light" href={to('/docs')}>Read the docs</a>
+          <a class="link inline next" href={to('/docs')}>Read the docs</a>
         </div>
       </div>
     </div>
@@ -81,9 +81,11 @@ const rows = [
 </section>
 
 <style>
+  /* The spacer shows below the hero while it is pinned on a tall screen. */
+  .hero, :global(.pin-spacer) { background: var(--mint); }
   .hero { padding: 32px 0 var(--pad); }
   .lead { margin-top: 16px; }
-  .btns { margin-top: 24px; }
+  .btns { margin-top: 24px; align-items: center; column-gap: 24px; }
   .box { margin-top: 40px; container-type: inline-size; }
   .photo { position: relative; width: 100%; border-radius: 3px; box-shadow: var(--shadow); }
   .photo :global(img) { width: 100%; border-radius: 3px; }
@@ -116,10 +118,11 @@ const rows = [
     .json { margin-top: 0; }
   }
   @media (min-width: 1080px) {
-    .hero { height: 828px; padding: 48px 0 0; overflow: hidden; }
-    .intro { display: flex; justify-content: space-between; height: 196px; }
+    .hero { height: clamp(828px, 100dvh, 1040px); padding: 48px 0 0; overflow: hidden; }
+    .intro { display: flex; justify-content: space-between; padding-bottom: 40px; }
     .intro > div { width: 411px; padding-top: 4px; }
-    h1 { width: 11.1em; }
+    /* As large as fits beside the text, which is 411px wide. */
+    h1 { width: 11.1em; font-size: clamp(62px, (100vw - 590px) / 9, 84px); }
     .lead { margin-top: 0; font-size: 18px; line-height: 28px; }
     .btns { margin-top: 20px; }
     .box { margin-top: 0; }
@@ -156,6 +159,7 @@ const rows = [
 <script>
   import { gsap } from 'gsap'
   import { ScrollTrigger } from 'gsap/ScrollTrigger'
+  import { lenis } from '../lib/lenis'
   import { linkParts, moving } from '../lib/motion'
 
   const stage = document.querySelector<HTMLElement>('.stage')!
@@ -163,6 +167,8 @@ const rows = [
 
   if (moving()) {
     gsap.registerPlugin(ScrollTrigger)
+    // The pin has to move in the same frame as the page, or the hero shakes.
+    lenis.on('scroll', ScrollTrigger.update)
     const photo = stage.querySelector<HTMLElement>('.photo')!
     const beam = stage.querySelector('.beam')!
     const fields = [...stage.querySelectorAll<SVGRectElement>('.field')]
@@ -246,7 +252,7 @@ const rows = [
       tl.eventCallback('onUpdate', () => draw(tl.time()))
 
       // The buttons fade as the invoice is read, so reaching them by keyboard goes back to the top.
-      const back = () => scrollY > hero.offsetTop + 40 && scrollTo({ top: 0, behavior: 'instant' })
+      const back = () => scrollY > hero.offsetTop + 40 && lenis.scrollTo(0, { immediate: true })
       intro.addEventListener('focusin', back)
       return () => {
         intro.removeEventListener('focusin', back)
